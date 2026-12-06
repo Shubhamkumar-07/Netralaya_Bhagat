@@ -132,6 +132,8 @@ def layout(active, title, description, body):
   <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
   <link rel="modulepreload" href="/assets/patient.js">
   <link rel="modulepreload" href="/assets/appointment-tracking.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" defer></script>
 </head><body id="top">
@@ -140,7 +142,7 @@ def layout(active, title, description, body):
 <header class="site-header"><div class="wrap header-row">
   {logo()}
   <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav" type="button">Menu</button>
-  <nav id="site-nav" aria-label="Main navigation">{navigation(active)}<a class="button mobile-book" href="/#appointment">Book an appointment</a><div class="mobile-book">{patient_buttons()}{patient_appointments_link()}</div></nav>
+  <nav id="site-nav" aria-label="Main navigation"><button class="menu-close" type="button" aria-label="Close menu">×</button>{navigation(active)}<a class="button mobile-book" href="/#appointment">Book an appointment</a><div class="mobile-book">{patient_buttons()}{patient_appointments_link()}</div></nav>
   <div class="desktop-book actions">{patient_buttons()}{patient_appointments_link()}</div>
   <a class="button desktop-book" href="/#appointment">Book an appointment</a>
 </div></header>

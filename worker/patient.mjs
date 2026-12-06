@@ -174,8 +174,8 @@ async function servePatients(request, env, url) {
     const user = await patientIdentity(request);
     if (!user) return errorResponse("Please sign in again.", 401);
     if (!env.FIREBASE_SERVICE_ACCOUNT && env.requireFirestore) return errorResponse("Patient profiles are temporarily unavailable.", 503);
-    const current = await customerProfile(env, user.localId);
     if (!form.has("name")) {
+      const current = await customerProfile(env, user.localId);
       if (current) return Response.json({ complete: true }, { headers: privateHeaders() });
       const legacy = env.FIREBASE_SERVICE_ACCOUNT && await firestoreDocument(env, "patients", user.localId);
       if (!legacy) return Response.json({ complete: false }, { headers: privateHeaders() });
@@ -187,9 +187,12 @@ async function servePatients(request, env, url) {
     if (!name || name.length > 100 || area.length > 120 || !/^\d{1,3}$/.test(age) || Number(age) > 125
         || !["Male", "Female", "Third gender", "Prefer not to say"].includes(gender) || (phone && !customerPhone(phone))) return errorResponse("Check your profile details. If you enter a phone number, include its country code.", 400);
     const receipt = form.get("signupReceipt");
-    const valid = typeof receipt === "string" && requestIdPattern.test(receipt)
-      ? (await claimChallenge(env.BUCKET, signupProofPrefix + receipt))?.email === user.email.trim().toLowerCase()
-      : await verifyAppointmentCaptcha(env.BUCKET, form);
+    const [current, valid] = await Promise.all([
+      customerProfile(env, user.localId),
+      typeof receipt === "string" && requestIdPattern.test(receipt)
+        ? claimChallenge(env.BUCKET, signupProofPrefix + receipt).then(c => c?.email === user.email.trim().toLowerCase())
+        : verifyAppointmentCaptcha(env.BUCKET, form),
+    ]);
     if (!valid) return errorResponse("CAPTCHA was incorrect or expired.", 422);
     if (!await saveCustomer(env, user, { name, age, gender, phone, area }, current)) {
       return errorResponse("Your profile changed. Please try again.", 409);

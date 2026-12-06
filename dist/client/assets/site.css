@@ -14,10 +14,11 @@
   background: var(--white);
   font-optical-sizing: auto;
   touch-action: manipulation;
+  overflow-x: clip;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; }
+body { margin: 0; overflow-x: clip; }
 a, button, summary, input, select, textarea, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid #de9656; outline-offset: 4px; }
 img { display: block; max-width: 100%; }
@@ -55,7 +56,7 @@ address { font-style: normal; }
 .button:hover { background: var(--teal-dark); color: white; border-color: var(--teal-dark); }
 .button-outline { background: transparent; border-color: #91b8b3; color: var(--teal-dark); }
 .button-outline:hover { background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal); }
-.mobile-book, .menu-toggle { display: none; }
+.mobile-book, .menu-toggle, .menu-close { display: none; }
 .hero { background: linear-gradient(108deg, #edf7f4 3%, #f6faf9 58%, #e9f4f1 100%); }
 .hero-layout { display: grid; align-items: center; gap: clamp(24px, 4vw, 58px); padding-block: clamp(38px, 5.5vw, 70px); }
 .hero-layout:has(.hero-media) { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
@@ -68,6 +69,8 @@ address { font-style: normal; }
 .hero-media figcaption { display: flex; flex-wrap: wrap; gap: .3rem .75rem; margin-top: .45rem; font-size: .88rem; }
 @media (max-width: 720px) {
   .hero-layout:has(.hero-media) { grid-template-columns: minmax(0, 1fr); }
+  .hero-media { width: min(100%, 19rem); margin-inline: auto; }
+  .surgery-frame { max-height: min(70dvh, 520px); margin-inline: auto; }
 }
 .essentials { border-block: 1px solid var(--line); background: var(--paper); }
 .visit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); padding-block: 22px; }
@@ -190,12 +193,17 @@ footer address { margin: 1.2rem 0 .65rem; }
   #site-nav { gap: 15px; }
   .desktop-book { padding-inline: .76rem; }
 }
+@media (max-width: 900px) {
+  .services-grid, .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 850px) {
   .desktop-book { display: none; }
   .menu-toggle { display: inline-flex; align-items: center; }
   #site-nav { display: none; background: white; position: absolute; top: 100%; inset-inline: 0; padding: 16px 32px 22px; box-shadow: 0 12px 18px #10263c1f; }
   #site-nav.open { display: flex; align-items: flex-start; flex-direction: column; gap: 4px; }
-  .mobile-book { display: inline-flex; margin-top: 8px; }
+  .mobile-book { display: inline-flex; flex-wrap: wrap; margin-top: 8px; }
+  .split, .contact-grid, .booking-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .booking-aside { padding-top: 0; }
   .footer-grid { grid-template-columns: 1fr .65fr; }
   .footer-form { grid-column: 1 / -1; }
 }
@@ -206,10 +214,15 @@ footer address { margin: 1.2rem 0 .65rem; }
   .brand { font-size: 1.25rem; }
   .brand small { font-size: .56rem; }
   .clinic-brand-mark { width: 35px; }
-  .split, .booking-grid, .contact-grid { grid-template-columns: 1fr; }
+  .hero-copy h1 { font-size: clamp(1.95rem, 7.5vw, 3rem); }
+  .page-hero h1 { font-size: clamp(2rem, 7.5vw, 3.2rem); }
+  h2 { font-size: clamp(1.65rem, 6vw, 2.4rem); }
   .hero-copy > p:not(.eyebrow) { font-size: 1rem; }
-  .section-heading { align-items: flex-start; flex-direction: column; }
-  .services-grid, .gallery-grid { grid-template-columns: 1fr 1fr; }
+  .section { padding-block: clamp(36px, 7vw, 56px); }
+  .page-hero { padding-block: clamp(34px, 7vw, 56px); }
+  .visit-grid { padding-block: 16px; gap: 10px; }
+  .section-heading { align-items: flex-start; flex-direction: column; margin-bottom: 22px; }
+  .services-grid, .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service-card { padding: 17px; }
   .services-grid { gap: 10px; }
   .gallery-grid { gap: 9px; }
@@ -217,10 +230,12 @@ footer address { margin: 1.2rem 0 .65rem; }
   .booking-aside { padding-top: 0; }
 }
 @media (max-width: 540px) {
-  .visit-grid { grid-template-columns: minmax(0, 1fr); }
+  .utility-row { font-size: .8rem; }
+  .visit-grid, .services-grid { grid-template-columns: minmax(0, 1fr); }
+  .footer-end { flex-wrap: wrap; gap: .5rem 1rem; }
 }
 @media (max-width: 350px) {
-  .services-grid, .footer-grid, .fields { grid-template-columns: 1fr; }
+  .gallery-grid, .footer-grid, .fields { grid-template-columns: 1fr; }
 }
 
 .facility-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; margin-bottom: 1.05rem; }
@@ -315,17 +330,25 @@ footer address { margin: 1.2rem 0 .65rem; }
 @media (max-width: 1120px) {
   .header-row .desktop-book { display: none; }
   .menu-toggle { display: inline-flex; align-items: center; }
-  #site-nav { display: none; background: white; position: absolute; top: 100%; inset-inline: 0; padding: 16px clamp(18px, 4vw, 32px); box-shadow: 0 12px 18px #10263c1f; }
-  #site-nav.open { display: flex; align-items: flex-start; flex-direction: column; gap: 4px; max-height: 70vh; overflow: auto; }
-  .mobile-book { display: inline-flex; flex-wrap: wrap; }
+  #site-nav { display: none; background: white; position: absolute; top: 100%; inset-inline: 0; z-index: 20; padding: 12px clamp(18px, 4vw, 32px) 22px; border-bottom: 1px solid var(--line); box-shadow: 0 12px 18px #10263c1f; }
+  #site-nav.open { display: flex; align-items: stretch; flex-direction: column; gap: 2px; max-height: calc(100dvh - 105px); overflow: auto; overscroll-behavior: contain; }
+  #site-nav.open .menu-close { display: grid; place-items: center; align-self: flex-end; min-width: 44px; min-height: 44px; margin-bottom: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--navy); font-size: 1.5rem; line-height: 1; padding: 0; }
+  #site-nav.open > a:not(.button) { width: 100%; padding-block: 11px; border-bottom: 1px solid var(--line); }
+  .mobile-book { display: flex; flex-wrap: wrap; width: 100%; gap: 10px; margin-top: 12px; }
+  div.mobile-book > button, div.mobile-book > a { flex: 1 1 130px; margin: 0; }
 }
 @media (max-width: 760px) {
   .booking-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 }
 @media (max-width: 480px) {
+  .patient-dialog, .appointment-review { width: calc(100% - 1.25rem); padding: 1.15rem; }
   .patient-dialog .fields, .appointment-form .fields, .footer-grid { grid-template-columns: minmax(0, 1fr); }
   .patient-dialog input, .patient-dialog select, .appointment-review input, .appointment-review textarea { font-size: 16px; }
   .footer-form { grid-column: auto; }
+  .gallery-tile span { width: 30px; height: 30px; right: 8px; bottom: 8px; font-size: 1.15rem; }
+  .photo-viewer { width: calc(100% - 1rem); padding: 3.1rem .75rem .75rem; }
+  .photo-viewer img { max-height: 70dvh; }
+  .photo-controls { gap: 10px; flex-wrap: wrap; }
 }
 @media (max-width: 380px) {
   .visit-item a, .footer-grid a { overflow-wrap: anywhere; }

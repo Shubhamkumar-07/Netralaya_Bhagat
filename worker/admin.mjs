@@ -192,6 +192,17 @@ function dashboard(records) {
 
 const captchaPrefix = "appointment-captcha/";
 
+// Draw digits as strokes instead of including the answer in SVG text.
+const digitSegments = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
+const segmentPaths = { a:"M4 2h13", b:"M19 4v11", c:"M19 19v11", d:"M4 32h13", e:"M2 19v11", f:"M2 4v11", g:"M4 17h13" };
+
+function renderCaptchaSvg(answer) {
+  const marks = crypto.getRandomValues(new Uint8Array(5));
+  const paths = Array.from(answer, (digit, index) =>
+    `<path transform="translate(${14 + index * 30} 10) rotate(${marks[index] % 19 - 9} 10 16)" d="${Array.from(digitSegments[digit], segment => segmentPaths[segment]).join(" ")}"/>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 55" width="172" height="55"><rect width="172" height="55" rx="6" fill="#edf5f4"/><path d="M0 39Q65 23 172 28M0 15Q80 27 172 12" fill="none" stroke="#9ab9b6"/><g fill="none" stroke="#133641" stroke-width="3" stroke-linecap="round">${paths}</g></svg>`;
+}
+
 async function issueAppointmentCaptcha(request, env, url) {
   if (request.method !== "POST") return errorResponse("Method not allowed.", 405);
   if (request.headers.get("Origin") !== url.origin) return errorResponse("Invalid request origin.", 403);
@@ -201,15 +212,12 @@ async function issueAppointmentCaptcha(request, env, url) {
     await env.BUCKET.put(captchaPrefix + id, "", {
       customMetadata: { answer: digits, expires: String(Date.now() + 5 * 60 * 1000) },
     });
-    return Response.json({ id, image: "/appointments/captcha/" + id }, { headers: privateHeaders() });
+    const image = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(renderCaptchaSvg(digits));
+    return Response.json({ id, image }, { headers: privateHeaders() });
   } catch {
     return errorResponse("Could not load the CAPTCHA. Please try again.", 503);
   }
 }
-
-// Draw digits as strokes instead of including the answer in SVG text.
-const digitSegments = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
-const segmentPaths = { a:"M4 2h13", b:"M19 4v11", c:"M19 19v11", d:"M4 32h13", e:"M2 19v11", f:"M2 4v11", g:"M4 17h13" };
 
 async function appointmentCaptchaImage(request, env, id) {
   if (request.method !== "GET" || !requestIdPattern.test(id)) return errorResponse("CAPTCHA not found.", 404);
@@ -217,10 +225,7 @@ async function appointmentCaptchaImage(request, env, id) {
   if (!/^[0-9]{5}$/.test(challenge?.answer ?? "") || Number(challenge.expires) <= Date.now()) {
     return errorResponse("CAPTCHA expired.", 404);
   }
-  const marks = crypto.getRandomValues(new Uint8Array(5));
-  const paths = Array.from(challenge.answer, (digit, index) =>
-    `<path transform="translate(${14 + index * 30} 10) rotate(${marks[index] % 19 - 9} 10 16)" d="${Array.from(digitSegments[digit], segment => segmentPaths[segment]).join(" ")}"/>`).join("");
-  return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 55" width="172" height="55"><rect width="172" height="55" rx="6" fill="#edf5f4"/><path d="M0 39Q65 23 172 28M0 15Q80 27 172 12" fill="none" stroke="#9ab9b6"/><g fill="none" stroke="#133641" stroke-width="3" stroke-linecap="round">${paths}</g></svg>`, {
+  return new Response(renderCaptchaSvg(challenge.answer), {
     headers: privateHeaders({ "Content-Type": "image/svg+xml", "Content-Security-Policy": "default-src 'none'; sandbox" }),
   });
 }
@@ -262,17 +267,23 @@ async function createAppointment(request, env, url) {
   try {
     const details = { id, name, phone, age: String(Number(age)), gender, date, time };
     if (env.requireFirestore && !env.FIREBASE_SERVICE_ACCOUNT) return errorResponse("Appointment storage is temporarily unavailable.", 503);
-    if (!await verifyAppointmentCaptcha(env.BUCKET, form)) {
+    const [captchaOk, user] = await Promise.all([
+      verifyAppointmentCaptcha(env.BUCKET, form),
+      patientIdentity(request),
+    ]);
+    if (!captchaOk) {
       return errorResponse("CAPTCHA was incorrect or expired. Answer the new question and try again.", 422);
     }
-    const user = await patientIdentity(request);
     if (!user) return errorResponse("Sign in before booking an appointment.", 401);
-    if (!await customerProfile(env, user.localId)) {
-      return errorResponse("Complete your patient profile before booking.", 403);
-    }
     const matches = record => record?.uid === user.localId && (record.concern ?? "") === concern
       && Object.entries(details).every(([key, value]) => record[key] === value);
-    const existing = await readAppointment(env, id, true);
+    const [profile, existing] = await Promise.all([
+      customerProfile(env, user.localId),
+      readAppointment(env, id, true),
+    ]);
+    if (!profile) {
+      return errorResponse("Complete your patient profile before booking.", 403);
+    }
     if (existing) {
       if (!matches(existing.record)) return errorResponse("This request reference is already in use.", 409);
       return Response.json({ id, status: existing.record.status }, { headers: privateHeaders() });

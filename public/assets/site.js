@@ -37,6 +37,9 @@ try {
     hint.rel = "prefetch";
     hint.href = target.pathname;
     document.head.append(hint);
+    if (!["/", "/gallery", "/gallery/"].includes(target.pathname)) {
+      void fetch(target.pathname, { credentials: "same-origin" }).catch(() => {});
+    }
   }
   document.addEventListener("pointerenter", event => {
     const link = event.target.closest?.("#site-nav a[href], .footer-nav a[href], .actions a[href], .text-link[href]");
@@ -64,15 +67,25 @@ try {
 
 const menuButton = document.querySelector(".menu-toggle");
 const siteNav = document.querySelector("#site-nav");
+const menuCloseButton = siteNav?.querySelector(".menu-close");
 if (menuButton && siteNav) {
   function toggleMenu(open) {
     menuButton.setAttribute("aria-expanded", String(open));
     siteNav.classList.toggle("open", open);
   }
   menuButton.addEventListener("click", () => toggleMenu(!siteNav.classList.contains("open")));
-  siteNav.addEventListener("click", (event) => {
-    if (event.target.closest("a")) toggleMenu(false);
+  menuCloseButton?.addEventListener("click", () => {
+    toggleMenu(false);
+    menuButton.focus();
   });
+  siteNav.addEventListener("click", (event) => {
+    if (event.target.closest("a, button[data-patient-open]")) toggleMenu(false);
+  });
+  document.addEventListener("click", (event) => {
+    if (siteNav.classList.contains("open") && !event.target.closest("#site-nav, .menu-toggle")) {
+      toggleMenu(false);
+    }
+  }, { passive: true });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && siteNav.classList.contains("open")) {
       toggleMenu(false);
@@ -210,8 +223,10 @@ if (document.querySelector(".patient-dialog")) {
     }
     if (!dialog.open) dialog.showModal();
     window.scrollTo({ top: scroll, behavior: "instant" });
+    const status = dialog.querySelector("[role=status]");
+    if (status && !status.textContent) status.textContent = "Loading…";
     void patientBooking.then(() => dialog.dispatchEvent(new Event("patient-open")), () => {
-      dialog.querySelector("[role=status]").textContent = "Patient sign-in is temporarily unavailable.";
+      if (status) status.textContent = "Patient sign-in is temporarily unavailable.";
     });
   });
 }
