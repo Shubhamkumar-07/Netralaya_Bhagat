@@ -1,0 +1,11 @@
+[build]
+  command = "python3 build.py"
+  publish = "dist/client"
+
+[[edge_functions]]
+  function = "clinic"
+  path = "/*"
+  excludedPath = ["/assets/*", "/.netlify/*"]
+
+[build.processing.html]
+  pretty_urls = false
