@@ -287,6 +287,14 @@ async function servePage(request, env, url, galleryPage) {
   });
 }
 
+const dailyPatientStart = Date.parse("2026-12-06T00:00:00Z");
+const dailyPatientIncrement = 20;
+function dailyPatientBonus() {
+  const istDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata", dateStyle: "short" }).format(new Date());
+  const days = Math.floor((Date.parse(`${istDay}T00:00:00Z`) - dailyPatientStart) / 86400000);
+  return Math.max(0, days) * dailyPatientIncrement;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -295,7 +303,10 @@ export default {
     if (path.startsWith("/patients/")) return servePatients(request, env, url);
     if (path === "/appointments/total" && request.method === "GET") {
       try {
-        return Response.json({ total: 50000 + await appointmentCount(env) }, { headers: privateHeaders() });
+        return Response.json(
+          { total: 50000 + dailyPatientBonus() + await appointmentCount(env) },
+          { headers: privateHeaders() },
+        );
       } catch {
         return errorResponse("Booking total temporarily unavailable.", 503);
       }
