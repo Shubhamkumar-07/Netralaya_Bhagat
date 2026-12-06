@@ -128,6 +128,8 @@ def layout(active, title, description, body):
   <meta name="description" content="{escape(description)}">
   <meta name="robots" content="noindex, nofollow">
   <title>{escape(title)} | Bhagat Netralaya</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/favicon.png">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
   <link rel="modulepreload" href="/assets/patient.js">
@@ -183,6 +185,8 @@ def admin_layout():
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title><!--ADMIN_TITLE--> | Bhagat Netralaya Admin</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/favicon.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" defer></script>
 </head><body class="admin-site">
@@ -306,6 +310,7 @@ def home():
     <section class="hero"><div class="wrap hero-layout"><div class="hero-copy">
       <p class="eyebrow">Eye hospital in Munger, Bihar</p>
       <h1>Specialist eye care,<br><em>close to home.</em></h1>
+      <p class="hero-punchline">OUR MISSION YOUR VISION.</p>
       <p>From eye examinations to advanced surgery, Bhagat Netralaya brings accessible, affordable vision care to Munger.</p>
       <div class="actions"><a class="button" href="#appointment">Book an appointment</a><a class="button button-outline" href="/facility.html">Explore services</a></div>
     </div><!--HERO_VIDEO--></div></section>

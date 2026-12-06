@@ -62,6 +62,7 @@ address { font-style: normal; }
 .hero-layout:has(.hero-media) { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
 .hero-copy h1 { font-size: clamp(2.15rem, 4.25vw, 3.55rem); line-height: 1.1; }
 .hero-copy h1 em { color: var(--teal-dark); font-style: normal; }
+.hero-punchline { margin-top: .85rem; color: var(--navy); font-size: clamp(1rem, 1.45vw, 1.18rem); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .eyebrow { margin-bottom: .95rem; color: var(--teal-dark); font-size: .87rem; font-weight: 750; line-height: 1.4; letter-spacing: .11em; text-transform: uppercase; }
 .hero-copy > p:not(.eyebrow) { margin-top: 1rem; max-width: 35rem; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 1.55rem; }
